@@ -4,7 +4,7 @@
 
 Plateforme francophone de gestion des inscriptions et des candidatures à EXPO TALENT, organisée par la coordination estudiantine de l’Institut Supérieur de Statistique de Kinshasa (ISS-KIN).
 
-**Édition du logiciel :** V2.8 — préparation au lancement (inclut les versions précédentes). Documentation actualisée le 27 novembre 2026 ; publication après recette. Les fichiers de mise à jour temporaires ne sont pas nécessaires au fonctionnement du projet.
+**Édition du logiciel :** V2.9 — optimisation, performance et fiabilité (inclut les versions précédentes). Documentation actualisée le 30 novembre 2026 ; publication après recette. Les fichiers de mise à jour temporaires ne sont pas nécessaires au fonctionnement du projet.
 
 - [Site public](https://expo-talent-next.vercel.app)
 - [Espace Coordination](https://expo-talent-next.vercel.app/espace-coordination)
@@ -12,7 +12,16 @@ Plateforme francophone de gestion des inscriptions et des candidatures à EXPO T
 - [Déploiements Vercel](https://vercel.com/winluyeyes-projects/expo-talent-next/deployments)
 - [Projet Supabase](https://supabase.com/dashboard/project/yvssxbxdzljgytmjiajb)
 
-## V2.8 — préparation au lancement (à déployer)
+## V2.9 — optimisation, performance et fiabilité
+
+- Les composants lourds du dashboard sont chargés à la demande ; le lecteur QR est importé uniquement lors du scan. Les rubriques utilisent une API authentifiée dédiée qui ne récupère que les données nécessaires. Les détails d'une candidature sont chargés séparément. Les endpoints historiques restent disponibles pour compatibilité ; aucun changement de rôle ni de données.
+- Liste des candidatures : pagination SQL pour la liste sans recherche ni filtre (15/25/50), comptage exact et ordre stable. Pour conserver sans migration la recherche multi-mots insensible aux accents et les filtres, les autres requêtes utilisent une projection des colonnes nécessaires et filtrent côté serveur avant de renvoyer uniquement la page. Cette recherche et les métadonnées/agrégats scannent encore les projections : ne pas les présenter comme une pagination SQL intégrale. Une migration/index de recherche dédiée reste une optimisation future. Sélection groupée limitée à la page courante, maximum 20, mêmes protections contre les démos et les confirmations. Les exports conservent tous les résultats filtrés, pas seulement la page affichée. Les exports sont limités à 10 demandes par minute et par compte ; pas de stockage public ni de service payant.
+- Les détails de dossiers, e-mails de notification et comptes ne sont plus chargés à chaque ouverture de rubrique. Les réponses obsolètes sont ignorées lors de changement de rubrique/session. L'état de chargement et les erreurs restent explicites. La vérification QR et les détails sont réservés aux sessions autorisées ; aucun accès public supplémentaire.
+- Le workflow horaire exécute les tests smoke en lecture seule, y compris les nouvelles routes privées. Les neuf tests du modèle et du service de pagination couvrent les projections, filtres et métadonnées. Les scripts existants de sécurité, l'antivirus fail-closed, la MFA, la CSP et LAUNCH_APPROVED restent inchangés. Les versions des dépendances restent celles de la V2.8 ; seul le numéro de version racine du manifeste et du lockfile change. Ne pas effacer le lockfile ni employer `npm audit fix --force`.
+- Avant publication : Node 22, `npm ci`, `npm run build`, puis une PR et un CI vert. Vérifier le lockfile et l'audit npm sur Vercel. Après publication, `npm run test:smoke` avec `SMOKE_BASE_URL` de production. Recette authentifiée : navigation entre rubriques, filtres avec accents, changement de page, sélection groupée sur dossiers fictifs isolés, QR, détails, exports, MFA et expiration de session. Vérifier aussi les tailles de réponse, le temps de réponse, les contrastes, clavier et réseau mobile. Les tests unitaires ne remplacent pas cette recette.
+- À terminer sans abonnement payant : Ruleset GitHub ciblant la branche par défaut et le contrôle `check`, Resend (domaine vérifié ou alternative validée), MFA obligatoire après test de récupération, CSP stricte après recette, notifications externes, sauvegarde chiffrée et restauration isolée, informations officielles, puis autorisation de lancement. Les inscriptions restent fermées jusqu'à validation. Les tests navigateur automatisés, l'analyse statique CodeQL, la pagination SQL de recherche intégrale, l'export asynchrone et la purge de conservation sont des lots distincts à valider, pas des fonctions livrées ici. Ne supprimer aucune donnée sans décision explicite et procédure de conservation.
+
+## V2.8 — préparation au lancement (historique)
 
 Ce correctif conserve le design, les comptes et les candidatures. Il ne nécessite aucune migration SQL. Il ne modifie pas le réglage `open` enregistré ; **l'ouverture effective est bloquée par défaut** jusqu'à ce que les conditions ci-dessous soient réunies, y compris `LAUNCH_APPROVED=true`. En production V2.7.1, la fermeture temporaire doit être faite par le principal dans Configuration. Ne pas ouvrir les inscriptions sans recette.
 
