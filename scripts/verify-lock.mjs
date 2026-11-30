@@ -7,6 +7,8 @@ assert(lock.lockfileVersion>=3 && lock.packages?.[''], 'Lockfile npm v3 requis')
 const root=lock.packages[''];
 for(const key of ['dependencies','devDependencies'])assert.deepEqual(root[key],pkg[key],`Lockfile incohérent : ${key}`);
 assert.equal(root.version,pkg.version,'Version du lockfile incohérente');
+assert.equal(lock.version,pkg.version,'Version racine du lockfile incohérente');
+assert.deepEqual(root.engines,pkg.engines,'Version Node du lockfile incohérente');
 for(const [name,version] of Object.entries({next:pkg.dependencies.next,react:pkg.dependencies.react,'react-dom':pkg.dependencies['react-dom'],zod:pkg.dependencies.zod,exceljs:pkg.dependencies.exceljs,postcss:pkg.devDependencies.postcss})) {
  assert.equal(lock.packages[`node_modules/${name}`]?.version,version,`Version inattendue : ${name}`);
 }

@@ -7,6 +7,8 @@ const tests = [
   ['audience denied', '/api/admin/traffic?days=7', r => [401,403].includes(r.status)],
   ['public configuration', '/api/config', async r => r.status === 200 && await (async()=>{const c=await r.json();return typeof c.settings?.open==='boolean'&&c.turnstile?.mode==='enabled'&&typeof c.fileScanning==='boolean'&&typeof c.mailAvailable==='boolean'&&(!c.settings.open||c.mailAvailable);})()],
   ['admin data denied', '/api/admin/data', r => [401,403].includes(r.status)],
+  ['workspace denied', '/api/admin/workspace?view=overview', r => [401,403].includes(r.status)],
+  ['application denied', '/api/admin/application?id=TEST-ISOLATED', r => [401,403].includes(r.status)],
   ['admin session denied', '/api/admin/session', r => [401,403].includes(r.status)],
   ['launch readiness denied', '/api/admin/launch/readiness', r => [401,403].includes(r.status)],
   ['security incidents denied', '/api/admin/security/incidents', r => [401,403].includes(r.status)],
